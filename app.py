@@ -1,20 +1,19 @@
-from flask import Flask, request, jsonify
-from flask_cors import CORS
+from flask import Flask, request, jsonify  # type: ignore
+from flask_cors import CORS  # type: ignore
 import uuid
 import datetime
 import random
-from typing import Dict, List, Any, Optional
 
-app: Flask = Flask(__name__)
-CORS(app)
+app = Flask(__name__)  # type: ignore
+CORS(app)  # type: ignore
 
 # In-memory data stores
-users: List[Dict[str, Any]] = []
-contributions: List[Dict[str, Any]] = []
-members: List[Dict[str, Any]] = []
+users = []
+contributions = []
+members = []
 
 # Seed demo user
-demo_user: Dict[str, Any] = {
+demo_user = {
     "id": 1,
     "name": "Michal Maslak",
     "email": "michal@chama.com",
@@ -41,14 +40,14 @@ contributions.append({
 })
 
 
-def find_user_by_email(email: str) -> Optional[Dict[str, Any]]:
+def find_user_by_email(email):
     for u in users:
         if u["email"] == email:
             return u
     return None
 
 
-def find_user_by_id(uid: int) -> Optional[Dict[str, Any]]:
+def find_user_by_id(uid):
     for u in users:
         if u["id"] == uid:
             return u
@@ -56,12 +55,12 @@ def find_user_by_id(uid: int) -> Optional[Dict[str, Any]]:
 
 
 @app.route('/api/register', methods=['POST'])
-def register() -> Any:
-    data: Dict[str, Any] = request.json or {}
-    name: Optional[str] = data.get('name')
-    email: Optional[str] = data.get('email')
-    phone: Optional[str] = data.get('phone')
-    password: Optional[str] = data.get('password')
+def register():
+    data = request.json
+    name = data.get('name')
+    email = data.get('email')
+    phone = data.get('phone')
+    password = data.get('password')
     
     if not all([name, email, phone, password]):
         return jsonify({"error": "Missing fields"}), 400
@@ -69,8 +68,8 @@ def register() -> Any:
     if find_user_by_email(email):
         return jsonify({"error": "Email already exists"}), 409
     
-    new_id: int = max([u["id"] for u in users], default=0) + 1
-    user: Dict[str, Any] = {
+    new_id = max([u["id"] for u in users], default=0) + 1
+    user = {
         "id": new_id,
         "name": name,
         "email": email,
@@ -79,7 +78,7 @@ def register() -> Any:
     }
     users.append(user)
     members.append(user)
-    token: str = str(uuid.uuid4())
+    token = str(uuid.uuid4())
     
     return jsonify({
         "success": True,
@@ -94,16 +93,16 @@ def register() -> Any:
 
 
 @app.route('/api/login', methods=['POST'])
-def login() -> Any:
-    data: Dict[str, Any] = request.json or {}
-    email: Optional[str] = data.get('email')
-    password: Optional[str] = data.get('password')
+def login():
+    data = request.json
+    email = data.get('email')
+    password = data.get('password')
     
-    user: Optional[Dict[str, Any]] = find_user_by_email(email)
+    user = find_user_by_email(email)
     if not user or user["password"] != password:
         return jsonify({"error": "Invalid credentials"}), 401
     
-    token: str = str(uuid.uuid4())
+    token = str(uuid.uuid4())
     return jsonify({
         "success": True,
         "token": token,
@@ -117,7 +116,7 @@ def login() -> Any:
 
 
 @app.route('/api/members', methods=['GET'])
-def get_members() -> Any:
+def get_members():
     return jsonify({
         "members": [
             {
@@ -131,31 +130,31 @@ def get_members() -> Any:
 
 
 @app.route('/api/contributions', methods=['GET'])
-def get_contributions() -> Any:
+def get_contributions():
     return jsonify({"contributions": contributions})
 
 
 @app.route('/api/total-pot', methods=['GET'])
-def total_pot() -> Any:
-    total: int = sum(c["amount"] for c in contributions if c["status"] == "Completed")
+def total_pot():
+    total = sum(c["amount"] for c in contributions if c["status"] == "Completed")
     return jsonify({"totalPot": total})
 
 
 @app.route('/api/mpesa/stk-push', methods=['POST'])
-def mpesa_stk_push() -> Any:
-    data: Dict[str, Any] = request.json or {}
-    phone: Optional[str] = data.get('phone')
-    amount: Optional[int] = data.get('amount')
-    member_id: Optional[int] = data.get('memberId')
+def mpesa_stk_push():
+    data = request.json
+    phone = data.get('phone')
+    amount = data.get('amount')
+    member_id = data.get('memberId')
     
     if not phone or not amount:
         return jsonify({"error": "Phone and amount required"}), 400
     
     # Simulate STK success for demo (90% success rate)
-    success: bool = random.random() > 0.1
+    success = random.random() > 0.1
     
     if success:
-        new_contrib: Dict[str, Any] = {
+        new_contrib = {
             "id": max([c["id"] for c in contributions], default=0) + 1,
             "memberId": member_id,
             "date": datetime.date.today().isoformat(),
@@ -177,10 +176,10 @@ def mpesa_stk_push() -> Any:
 
 
 @app.route('/api/whatsapp/send', methods=['POST'])
-def send_whatsapp() -> Any:
-    data: Dict[str, Any] = request.json or {}
-    phone: Optional[str] = data.get('phone')
-    message: Optional[str] = data.get('message')
+def send_whatsapp():
+    data = request.json
+    phone = data.get('phone')
+    message = data.get('message')
     
     # Log the WhatsApp message (simulation)
     print(f"\n[WHATSAPP SIMULATION]")
@@ -196,7 +195,7 @@ def send_whatsapp() -> Any:
 
 
 @app.route('/api/health', methods=['GET'])
-def health_check() -> Any:
+def health_check():
     return jsonify({
         "status": "healthy",
         "message": "ChamaElevate Python backend is running!",
