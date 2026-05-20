@@ -1,0 +1,610 @@
+<<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ChamaElevate - Smart Chama Management (Python Backend)</title>
+    <!-- Font Awesome 6 (Free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f7fc;
+            color: #1a2c3e;
+            overflow-x: hidden;
+        }
+
+        /* dark mode support (toggle class) */
+        body.dark {
+            background: #0b1120;
+            color: #eef2ff;
+        }
+
+        /* main app container */
+        .app-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.2rem 2rem 3rem;
+        }
+
+        /* header / navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+        }
+        body.dark .navbar {
+            border-bottom-color: rgba(255,255,255,0.1);
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .logo-icon {
+            background: #2b7a4b;
+            width: 40px;
+            height: 40px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+        .logo-text {
+            font-size: 1.55rem;
+            font-weight: 700;
+            font-family: 'Space Grotesk', monospace;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #1E6F3F, #0F4C2D);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        body.dark .logo-text {
+            background: linear-gradient(135deg, #6fcf97, #2ecc71);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        .nav-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .theme-toggle, .nav-link {
+            background: rgba(0,0,0,0.05);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        body.dark .theme-toggle, body.dark .nav-link {
+            background: #1f2a3e;
+            color: #e2e8ff;
+        }
+        .btn-join {
+            background: #2b7a4b;
+            color: white;
+            border: none;
+        }
+        .btn-join:hover {
+            background: #1f5f3a;
+        }
+
+        /* auth wrapper (login/register card) */
+        .auth-section {
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            transition: all 0.2s;
+        }
+        body.dark .auth-section {
+            background: #111827;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.5);
+        }
+        .auth-grid {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .auth-greeting {
+            flex: 1.2;
+            background: linear-gradient(145deg, #0b3b2a, #124e33);
+            padding: 2rem 2rem;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .auth-greeting h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .auth-greeting p {
+            opacity: 0.85;
+            line-height: 1.5;
+        }
+        .auth-form {
+            flex: 1.5;
+            padding: 2rem 2rem;
+        }
+        .form-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        .switch-text {
+            margin-bottom: 1.5rem;
+            color: #5b6e8c;
+        }
+        body.dark .switch-text {
+            color: #9ca3cf;
+        }
+        .switch-link {
+            color: #2b7a4b;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.4rem;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border-radius: 1rem;
+            border: 1px solid #d1d9e8;
+            background: #fefefe;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+        body.dark .input-group input, body.dark .input-group select {
+            background: #1f2937;
+            border-color: #374151;
+            color: #f0f3fa;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #2b7a4b;
+            box-shadow: 0 0 0 3px rgba(43,122,75,0.2);
+        }
+        .auth-btn {
+            background: #2b7a4b;
+            width: 100%;
+            padding: 0.85rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: 0.2s;
+        }
+        .auth-btn:hover {
+            background: #1e5f3a;
+        }
+        .method-note {
+            font-size: 0.75rem;
+            margin-top: 1rem;
+            text-align: center;
+            color: #5f7f9e;
+        }
+
+        /* Dashboard (visible after login) */
+        .dashboard {
+            display: none;
+            margin-top: 1rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        body.dark .stat-card {
+            background: #1e293b;
+        }
+        .stat-icon {
+            background: #eaf8f0;
+            width: 48px;
+            height: 48px;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: #2b7a4b;
+        }
+        .stat-info h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 0.2rem;
+        }
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+        .card-panel {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.8rem;
+        }
+        body.dark .card-panel {
+            background: #1e293b;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .btn-primary, .btn-whatsapp {
+            background: #2b7a4b;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+        }
+        .btn-whatsapp {
+            background: #25D366;
+        }
+        .btn-mpesa {
+            background: #00B207;
+        }
+        .contribution-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .contribution-table th, .contribution-table td {
+            padding: 0.8rem 0.5rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        body.dark .contribution-table td, body.dark .contribution-table th {
+            border-bottom-color: #334155;
+        }
+        .notification-badge {
+            background: #fef3c7;
+            color: #b45309;
+            border-radius: 40px;
+            padding: 0.2rem 0.7rem;
+            font-size: 0.7rem;
+        }
+        .loading-spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+            margin-right: 6px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .toast-msg {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2b7a4b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+        input, select, button {
+            font-family: inherit;
+        }
+        .footer-note {
+            text-align: center;
+            font-size: 0.8rem;
+            margin-top: 2rem;
+            opacity: 0.7;
+        }
+        @media (max-width: 680px) {
+            .app-container { padding: 1rem; }
+            .auth-greeting { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="navbar">
+        <div class="logo-area">
+            <div class="logo-icon"><i class="fas fa-hand-holding-usd"></i></div>
+            <div class="logo-text">ChamaElevate</div>
+        </div>
+        <div class="nav-actions">
+            <button class="theme-toggle" id="darkModeToggle"><i class="fas fa-moon"></i> Dark</button>
+            <button class="nav-link btn-join" id="globalJoinBtn"><i class="fas fa-users"></i> Join Chama</button>
+        </div>
+    </div>
+
+    <!-- AUTH SECTION : LOGIN / REGISTER (matches original UI concept) -->
+    <div class="auth-section" id="authSection">
+        <div class="auth-grid">
+            <div class="auth-greeting">
+                <h2>Anywhere<br>Chama Community</h2>
+                <p><i class="fab fa-whatsapp"></i> WhatsApp notifications & <i class="fas fa-coins"></i> M-Pesa integrations. Track contributions, send alerts, manage your investment circle.</p>
+                <div style="margin-top: 1rem;"><i class="fas fa-check-circle"></i> Real-time M-Pesa stk push simulation</div>
+                <div style="margin-top: 0.5rem; font-size:0.8rem;"><i class="fab fa-python"></i> Python backend active · Flask API</div>
+            </div>
+            <div class="auth-form" id="authFormContainer">
+                <!-- dynamic forms (login / register) -->
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD : After successful login/registration -->
+    <div id="dashboard" class="dashboard">
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-info"><h3>Members</h3><div class="stat-number" id="memberCount">-</div></div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-coins"></i></div><div class="stat-info"><h3>Total Pot (KES)</h3><div class="stat-number" id="totalPot">0</div></div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar-week"></i></div><div class="stat-info"><h3>Next Contribution</h3><div class="stat-number" id="nextContribution">KES 2,000</div></div></div>
+        </div>
+
+        <div class="card-panel">
+            <div class="flex-between">
+                <h3><i class="fas fa-hand-holding-heart"></i> My Contributions</h3>
+                <button id="payContributionBtn" class="btn-primary btn-mpesa"><i class="fas fa-phone-alt"></i> Pay with M-Pesa</button>
+            </div>
+            <table class="contribution-table">
+                <thead><tr><th>Date</th><th>Description</th><th>Amount (KES)</th><th>Status</th></tr></thead>
+                <tbody id="contributionsList"></tbody>
+            </table>
+        </div>
+
+        <div class="card-panel">
+            <div class="flex-between">
+                <h3><i class="fab fa-whatsapp"></i> Chama Alerts & Notifications</h3>
+                <button id="sendWhatsAppReminderBtn" class="btn-whatsapp"><i class="fab fa-whatsapp"></i> Send Reminder (WhatsApp)</button>
+            </div>
+            <p style="margin: 0.6rem 0 0.2rem;">📢 Instant message to group admin or member via WhatsApp (custom link). M-Pesa payment updates will trigger WhatsApp alerts too.</p>
+            <div style="margin-top: 0.8rem; background:#eef2ff; padding: 0.5rem; border-radius: 1rem; font-size:0.85rem;">
+                <i class="fas fa-info-circle"></i> <strong>M-Pesa Integration + Python Backend:</strong> All data stored in Python Flask in-memory database. WhatsApp triggered via backend logs.
+            </div>
+        </div>
+    </div>
+    <div class="footer-note">© ChamaElevate — Seamless group savings with M-Pesa & WhatsApp connectivity. Python backend integrated.</div>
+</div>
+
+<!-- Toast notification container -->
+<div id="toastContainer"></div>
+
+<script>
+    // ======================== PYTHON BACKEND INTEGRATION ========================
+    // Backend API base URL - points to local Flask server (default port 5000)
+    // For this demo to work fully, run the provided Python script (Flask backend)
+    const API_BASE = 'http://127.0.0.1:5000/api';
+    
+    let currentUser = null;      // { id, name, email, phone }
+    let authToken = null;
+    
+    // Helper: show toast messages
+    function showToast(message, isError = false) {
+        const toast = document.createElement('div');
+        toast.className = 'toast-msg';
+        toast.style.background = isError ? '#dc2626' : '#2b7a4b';
+        toast.innerHTML = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+    
+    // API calls with error handling
+    async function apiCall(endpoint, method = 'GET', data = null) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+        const options = { method, headers };
+        if (data) options.body = JSON.stringify(data);
+        try {
+            const response = await fetch(`${API_BASE}${endpoint}`, options);
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Request failed');
+            return result;
+        } catch (err) {
+            console.error('API Error:', err);
+            showToast(err.message || 'Backend connection failed. Ensure Python Flask server is running.', true);
+            throw err;
+        }
+    }
+    
+    // AUTH: Login
+    async function performLogin() {
+        const email = document.getElementById("loginEmail")?.value.trim();
+        const password = document.getElementById("loginPassword")?.value.trim();
+        if (!email || !password) return showToast("Enter email and password", true);
+        try {
+            const res = await apiCall('/login', 'POST', { email, password });
+            if (res.success) {
+                authToken = res.token;
+                currentUser = res.user;
+                showToast(`Welcome back, ${currentUser.name}!`);
+                afterAuthSuccess();
+            } else {
+                showToast(res.error || "Login failed", true);
+            }
+        } catch(e) { showToast("Login error: "+e.message, true); }
+    }
+    
+    // AUTH: Register
+    async function performRegister() {
+        const name = document.getElementById("regName")?.value.trim();
+        const email = document.getElementById("regEmail")?.value.trim();
+        const phone = document.getElementById("regPhone")?.value.trim();
+        const password = document.getElementById("regPassword")?.value.trim();
+        if (!name || !email || !phone || !password) return showToast("All fields required", true);
+        if (!phone.match(/^[0-9+\-() ]+$/)) return showToast("Valid phone number required", true);
+        try {
+            const res = await apiCall('/register', 'POST', { name, email, phone, password });
+            if (res.success) {
+                authToken = res.token;
+                currentUser = res.user;
+                showToast(`Account created! Welcome ${name}`);
+                // send welcome WhatsApp via backend
+                await apiCall('/whatsapp/send', 'POST', { phone: currentUser.phone, message: `🎉 Welcome to ChamaElevate, ${name}! Your account is ready. Make contributions via M-Pesa.` }).catch(()=>{});
+                afterAuthSuccess();
+            } else {
+                showToast(res.error || "Registration error", true);
+            }
+        } catch(e) { showToast("Registration error: "+e.message, true); }
+    }
+    
+    // Dashboard data load
+    async function loadDashboardData() {
+        if (!currentUser) return;
+        try {
+            const contributions = await apiCall('/contributions', 'GET');
+            const members = await apiCall('/members', 'GET');
+            const totalPotRes = await apiCall('/total-pot', 'GET');
+            document.getElementById("totalPot").innerText = (totalPotRes.totalPot || 0).toLocaleString();
+            document.getElementById("memberCount").innerText = members.members?.length || 0;
+            document.getElementById("nextContribution").innerHTML = `KES 2,000`;
+            // User contributions
+            const userContribs = contributions.contributions?.filter(c => c.memberId === currentUser.id) || [];
+            const tbody = document.getElementById("contributionsList");
+            if (tbody) {
+                tbody.innerHTML = userContribs.length ? userContribs.map(c => `
+                    <tr><td>${c.date}</td><td>${c.desc}</td><td>${c.amount.toLocaleString()}</td><td><span class="notification-badge">${c.status}</span></td></tr>
+                `).join('') : `<tr><td colspan="4">No contributions yet. Make your first M-Pesa payment!</td></tr>`;
+            }
+        } catch(e) { console.warn(e); }
+    }
+    
+    // M-Pesa payment via Python backend (stk push simulation & store contribution)
+    async function processMpesaPayment(amount) {
+        if (!currentUser) return showToast("Please login", true);
+        showToast(`💳 Initializing M-Pesa STK Push for KES ${amount} ...`);
+        try {
+            const res = await apiCall('/mpesa/stk-push', 'POST', { phone: currentUser.phone, amount, memberId: currentUser.id });
+            if (res.success) {
+                showToast(`✅ M-Pesa payment successful! KES ${amount} added.`);
+                // send whatsapp notification from backend
+                await apiCall('/whatsapp/send', 'POST', { phone: currentUser.phone, message: `✅ Payment received! You successfully paid KES ${amount} to ChamaElevate. Total pot increased. Thank you!` });
+                await loadDashboardData();
+            } else {
+                showToast(`M-Pesa failed: ${res.error}`, true);
+            }
+        } catch(e) { showToast("M-Pesa request error", true); }
+    }
+    
+    // Send WhatsApp reminder (group)
+    async function sendGroupReminder() {
+        if (!currentUser) return showToast("Login required", true);
+        const message = `📢 CHAMA REMINDER: Please contribute KES 2,000 before end of month. Use M-Pesa Paybill. Harambee! - ${currentUser.name}`;
+        try {
+            // For demo, we send to current user's number, but backend can broadcast
+            await apiCall('/whatsapp/send', 'POST', { phone: currentUser.phone, message });
+            showToast("WhatsApp reminder sent! Check your phone.");
+        } catch(e) { showToast("Failed to send reminder", true); }
+    }
+    
+    function afterAuthSuccess() {
+        document.getElementById("authSection").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        loadDashboardData();
+        document.getElementById("payContributionBtn").onclick = () => processMpesaPayment(2000);
+        document.getElementById("sendWhatsAppReminderBtn").onclick = () => sendGroupReminder();
+        document.getElementById("globalJoinBtn").onclick = () => { if(confirm("Logout?")) logout(); };
+    }
+    
+    function logout() {
+        currentUser = null;
+        authToken = null;
+        document.getElementById("authSection").style.display = "block";
+        document.getElementById("dashboard").style.display = "none";
+        renderAuthForms();
+    }
+    
+    // UI render logic (login/register)
+    let authMode = "login";
+    function renderAuthForms() {
+        const container = document.getElementById("authFormContainer");
+        if (!container) return;
+        if (authMode === "login") {
+            container.innerHTML = `
+                <div class="form-title">Welcome back</div>
+                <div class="switch-text">Already A Member? <span class="switch-link" id="switchToRegister">Create account</span></div>
+                <div class="input-group"><label>Email address</label><input type="email" id="loginEmail" placeholder="michal.maslak@anywhere.co" value="michal@chama.com"></div>
+                <div class="input-group"><label>Password (demo)</label><input type="password" id="loginPassword" placeholder="••••••" value="demo123"></div>
+                <button class="auth-btn" id="doLoginBtn"><i class="fas fa-sign-in-alt"></i> Log In</button>
+                <div class="method-note"><i class="fab fa-python"></i> Python backend: try demo@chama.com / demo123</div>
+            `;
+            document.getElementById("doLoginBtn")?.addEventListener("click", performLogin);
+            document.getElementById("switchToRegister")?.addEventListener("click", () => { authMode = "register"; renderAuthForms(); });
+        } else {
+            container.innerHTML = `
+                <div class="form-title">Create new account.</div>
+                <div class="switch-text">Already A Member? <span class="switch-link" id="switchToLogin">Log In</span></div>
+                <div class="input-group"><label>Full name</label><input type="text" id="regName" placeholder="Michal Maslak"></div>
+                <div class="input-group"><label>Email address</label><input type="email" id="regEmail" placeholder="michal.maslak@anywhere.co"></div>
+                <div class="input-group"><label>Phone (WhatsApp / M-Pesa)</label><input type="tel" id="regPhone" placeholder="254712345678"></div>
+                <div class="input-group"><label>Password</label><input type="password" id="regPassword" placeholder="Create password"></div>
+                <button class="auth-btn" id="doRegisterBtn"><i class="fas fa-user-plus"></i> Create account</button>
+                <div class="method-note">Python backend stores your data. WhatsApp alerts via API.</div>
+            `;
+            document.getElementById("doRegisterBtn")?.addEventListener("click", performRegister);
+            document.getElementById("switchToLogin")?.addEventListener("click", () => { authMode = "login"; renderAuthForms(); });
+        }
+    }
+    
+    // dark mode
+    function initDarkMode() {
+        const toggle = document.getElementById("darkModeToggle");
+        const isDark = localStorage.getItem("chamaDark") === "true";
+        if (isDark) document.body.classList.add("dark");
+        toggle.addEventListener("click", () => {
+            document.body.classList.toggle("dark");
+            localStorage.setItem("chamaDark", document.body.classList.contains("dark"));
+        });
+    }
+    
+    renderAuthForms();
+    initDarkMode();
+    document.getElementById("globalJoinBtn").addEventListener("click", () => {
+        if (currentUser) logout();
+        else { authMode = "register"; renderAuthForms(); document.getElementById("authSection").scrollIntoView({ behavior: "smooth" }); }
+    });
+</script>
+</body>
+</html>
